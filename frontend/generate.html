@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Générer un CV — Logiciel ATS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<link rel="stylesheet" href="/static/css/style.css" />
+<script defer src="/static/js/download.js"></script>
+<script defer src="/static/js/generate.js"></script>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+<header class="bg-white border-b border-slate-200">
+  <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="/" class="text-xl font-bold text-slate-900">Logiciel ATS</a>
+    <nav class="flex gap-4 text-sm font-medium">
+      <a href="/analyze.html" class="hover:text-blue-600">Analyser un CV</a>
+      <a href="/compare.html" class="hover:text-blue-600">Comparer à une offre</a>
+      <a href="/generate.html" class="text-blue-600">Générer un CV</a>
+      <a href="/tailor.html" class="hover:text-blue-600">Adapter mon CV</a>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-3xl mx-auto px-6 py-12" x-data="generateApp()">
+  <h1 class="text-2xl font-bold mb-2">Générer un CV ATS-friendly</h1>
+  <p class="text-slate-600 mb-8">Remplissez le formulaire ci-dessous. Le CV généré respecte les règles de compatibilité ATS (une seule colonne, sections standard, sans tableaux ni images).</p>
+
+  <form @submit.prevent="submit" class="space-y-6">
+
+    <section class="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+      <h2 class="font-semibold">Options du document</h2>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-medium mb-1">Modèle</label>
+          <select x-model="data.template" class="w-full border border-slate-300 rounded-lg p-2 text-sm">
+            <option value="classique">Classique ATS</option>
+            <option value="moderne">Moderne sobre</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Langue du CV</label>
+          <select x-model="data.cv_language" class="w-full border border-slate-300 rounded-lg p-2 text-sm">
+            <option value="fr">Français</option>
+            <option value="en">Anglais</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+      <h2 class="font-semibold">Informations personnelles</h2>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <input x-model="data.personal_info.full_name" placeholder="Nom complet" required
+          class="border border-slate-300 rounded-lg p-2 text-sm" />
+        <input x-model="data.personal_info.email" type="email" placeholder="Email" required
+          class="border border-slate-300 rounded-lg p-2 text-sm" />
+        <input x-model="data.personal_info.phone" placeholder="Téléphone"
+          class="border border-slate-300 rounded-lg p-2 text-sm" />
+        <input x-model="data.personal_info.city" placeholder="Ville"
+          class="border border-slate-300 rounded-lg p-2 text-sm" />
+        <input x-model="data.personal_info.linkedin" placeholder="LinkedIn (optionnel)"
+          class="border border-slate-300 rounded-lg p-2 text-sm sm:col-span-2" />
+      </div>
+      <textarea x-model="data.summary" rows="3" placeholder="Résumé / accroche (optionnel)"
+        class="w-full border border-slate-300 rounded-lg p-2 text-sm"></textarea>
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold">Expériences professionnelles</h2>
+        <button type="button" @click="addExperience" class="text-sm text-blue-600 font-medium">+ Ajouter</button>
+      </div>
+      <template x-for="(exp, i) in data.experiences" :key="i">
+        <div class="border border-slate-200 rounded-lg p-4 space-y-2">
+          <div class="grid sm:grid-cols-2 gap-2">
+            <input x-model="exp.title" placeholder="Intitulé du poste" class="border border-slate-300 rounded-lg p-2 text-sm" />
+            <input x-model="exp.company" placeholder="Entreprise" class="border border-slate-300 rounded-lg p-2 text-sm" />
+            <input x-model="exp.start_date" placeholder="Date de début (ex: 01/2022)" class="border border-slate-300 rounded-lg p-2 text-sm" />
+            <input x-model="exp.end_date" placeholder="Date de fin (ex: présent)" class="border border-slate-300 rounded-lg p-2 text-sm" />
+            <input x-model="exp.location" placeholder="Lieu" class="border border-slate-300 rounded-lg p-2 text-sm sm:col-span-2" />
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-slate-500">Réalisations</label>
+            <template x-for="(b, bi) in exp.bullets" :key="bi">
+              <div class="flex gap-2">
+                <input x-model="exp.bullets[bi]" placeholder="Ex: Développement d'une application web..."
+                  class="flex-1 border border-slate-300 rounded-lg p-2 text-sm" />
+                <button type="button" @click="removeBullet(exp, bi)" class="text-red-500 text-sm px-2">✕</button>
+              </div>
+            </template>
+            <button type="button" @click="addBullet(exp)" class="text-xs text-blue-600">+ Ajouter une réalisation</button>
+          </div>
+          <button type="button" @click="removeExperience(i)" class="text-xs text-red-500">Supprimer cette expérience</button>
+        </div>
+      </template>
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold">Formations</h2>
+        <button type="button" @click="addEducation" class="text-sm text-blue-600 font-medium">+ Ajouter</button>
+      </div>
+      <template x-for="(edu, i) in data.educations" :key="i">
+        <div class="border border-slate-200 rounded-lg p-4 space-y-2">
+          <div class="grid sm:grid-cols-2 gap-2">
+            <input x-model="edu.degree" placeholder="Diplôme" class="border border-slate-300 rounded-lg p-2 text-sm" />
+            <input x-model="edu.school" placeholder="Établissement" class="border border-slate-300 rounded-lg p-2 text-sm" />
+            <input x-model="edu.start_date" placeholder="Date de début" class="border border-slate-300 rounded-lg p-2 text-sm" />
+            <input x-model="edu.end_date" placeholder="Date de fin" class="border border-slate-300 rounded-lg p-2 text-sm" />
+            <input x-model="edu.location" placeholder="Lieu" class="border border-slate-300 rounded-lg p-2 text-sm sm:col-span-2" />
+          </div>
+          <button type="button" @click="removeEducation(i)" class="text-xs text-red-500">Supprimer cette formation</button>
+        </div>
+      </template>
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+      <h2 class="font-semibold">Compétences</h2>
+      <div class="flex gap-2">
+        <input x-model="skillInput" @keydown.enter.prevent="addSkill" placeholder="Ex: Python"
+          class="flex-1 border border-slate-300 rounded-lg p-2 text-sm" />
+        <button type="button" @click="addSkill" class="bg-slate-800 text-white text-sm px-3 rounded-lg">Ajouter</button>
+      </div>
+      <ul class="flex flex-wrap gap-2">
+        <template x-for="(s, i) in data.skills" :key="i">
+          <li class="bg-slate-100 text-sm px-3 py-1 rounded-full flex items-center gap-2">
+            <span x-text="s"></span>
+            <button type="button" @click="removeSkill(i)" class="text-slate-400">✕</button>
+          </li>
+        </template>
+      </ul>
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold">Langues</h2>
+        <button type="button" @click="addLanguage" class="text-sm text-blue-600 font-medium">+ Ajouter</button>
+      </div>
+      <template x-for="(lang, i) in data.languages" :key="i">
+        <div class="flex gap-2">
+          <input x-model="lang.name" placeholder="Langue" class="flex-1 border border-slate-300 rounded-lg p-2 text-sm" />
+          <input x-model="lang.level" placeholder="Niveau (ex: Courant)" class="flex-1 border border-slate-300 rounded-lg p-2 text-sm" />
+          <button type="button" @click="removeLanguage(i)" class="text-red-500 text-sm px-2">✕</button>
+        </div>
+      </template>
+    </section>
+
+    <button type="submit" :disabled="loading"
+      class="bg-blue-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50">
+      <span x-show="!loading">Générer le CV</span>
+      <span x-show="loading">Génération en cours...</span>
+    </button>
+  </form>
+
+  <div x-show="error" x-text="error" class="text-red-600 text-sm mt-6"></div>
+
+  <div x-show="downloadLinks" class="mt-8 bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+    <h2 class="font-semibold">Votre CV est prêt</h2>
+    <div class="flex gap-3">
+      <button type="button" @click="downloadFile(downloadLinks?.docx_url, data.personal_info.full_name + '_CV.docx')"
+        class="bg-slate-800 text-white text-sm px-4 py-2 rounded-lg">Télécharger le .docx</button>
+      <button type="button" @click="downloadFile(downloadLinks?.pdf_url, data.personal_info.full_name + '_CV.pdf')"
+        class="bg-slate-100 text-sm px-4 py-2 rounded-lg">Télécharger le .pdf</button>
+    </div>
+  </div>
+</main>
+</body>
+</html>

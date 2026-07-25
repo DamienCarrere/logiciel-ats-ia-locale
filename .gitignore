@@ -1,0 +1,14 @@
+.env
+.claude/
+venv/
+__pycache__/
+*.pyc
+data/uploads/*
+data/generated/*
+!data/uploads/.gitkeep
+!data/generated/.gitkeep
+.pytest_cache/
+models/*.gguf
+build/
+dist/
+*.spec

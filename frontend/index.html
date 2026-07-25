@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Logiciel ATS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+<header class="bg-white border-b border-slate-200">
+  <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="/" class="text-xl font-bold text-slate-900">Logiciel ATS</a>
+    <nav class="flex gap-4 text-sm font-medium">
+      <a href="/analyze.html" class="hover:text-blue-600">Analyser un CV</a>
+      <a href="/compare.html" class="hover:text-blue-600">Comparer à une offre</a>
+      <a href="/generate.html" class="hover:text-blue-600">Générer un CV</a>
+      <a href="/tailor.html" class="hover:text-blue-600">Adapter mon CV</a>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-6 py-16">
+  <h1 class="text-3xl font-bold text-slate-900 mb-3">Faites passer vos CV les filtres ATS</h1>
+  <p class="text-slate-600 mb-10 max-w-2xl">
+    Analysez la compatibilité ATS de vos CV, comparez-les à une offre d'emploi pour identifier
+    les mots-clés manquants, ou générez directement un CV conçu pour être lu correctement
+    par les logiciels de recrutement.
+  </p>
+
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <a href="/analyze.html" class="card block bg-white border border-slate-200 rounded-xl p-6">
+      <h2 class="font-semibold text-lg mb-2">Analyser un CV</h2>
+      <p class="text-sm text-slate-600">Uploadez un CV existant et obtenez un score de compatibilité ATS détaillé.</p>
+    </a>
+    <a href="/compare.html" class="card block bg-white border border-slate-200 rounded-xl p-6">
+      <h2 class="font-semibold text-lg mb-2">Comparer à une offre</h2>
+      <p class="text-sm text-slate-600">Collez une offre d'emploi et découvrez les mots-clés manquants dans votre CV.</p>
+    </a>
+    <a href="/generate.html" class="card block bg-white border border-slate-200 rounded-xl p-6">
+      <h2 class="font-semibold text-lg mb-2">Générer un CV</h2>
+      <p class="text-sm text-slate-600">Remplissez un formulaire et téléchargez un CV garanti ATS-friendly.</p>
+    </a>
+    <a href="/tailor.html" class="card block bg-white border border-slate-200 rounded-xl p-6">
+      <h2 class="font-semibold text-lg mb-2">Adapter mon CV</h2>
+      <p class="text-sm text-slate-600">Restructurez un CV existant au format ATS en un clic, sans rien inventer.</p>
+    </a>
+  </div>
+</main>
+</body>
+</html>

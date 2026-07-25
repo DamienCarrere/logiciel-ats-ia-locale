@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Analyser un CV — Logiciel ATS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+<header class="bg-white border-b border-slate-200">
+  <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="/" class="text-xl font-bold text-slate-900">Logiciel ATS</a>
+    <nav class="flex gap-4 text-sm font-medium">
+      <a href="/analyze.html" class="text-blue-600">Analyser un CV</a>
+      <a href="/compare.html" class="hover:text-blue-600">Comparer à une offre</a>
+      <a href="/generate.html" class="hover:text-blue-600">Générer un CV</a>
+      <a href="/tailor.html" class="hover:text-blue-600">Adapter mon CV</a>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-3xl mx-auto px-6 py-12" x-data="analyzeApp()">
+  <h1 class="text-2xl font-bold mb-2">Analyser un CV</h1>
+  <p class="text-slate-600 mb-8">Uploadez un CV au format .docx ou .pdf pour obtenir un score de compatibilité ATS.</p>
+
+  <form @submit.prevent="submit" class="bg-white border border-slate-200 rounded-xl p-6 mb-8">
+    <input type="file" accept=".pdf,.docx" @change="onFileChange" class="block w-full text-sm mb-4" />
+    <button type="submit" :disabled="!file || loading"
+      class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50">
+      <span x-show="!loading">Analyser</span>
+      <span x-show="loading">Analyse en cours...</span>
+    </button>
+  </form>
+
+  <div x-show="error" x-text="error" class="text-red-600 text-sm mb-6"></div>
+
+  <div x-show="result" class="space-y-6">
+    <div class="bg-white border border-slate-200 rounded-xl p-6 flex items-center gap-6">
+      <div class="text-4xl font-bold" :class="scoreColor()" x-text="result?.score + '/100'"></div>
+      <div>
+        <div class="font-semibold" x-text="result?.verdict"></div>
+        <div class="text-sm text-slate-500" x-text="result?.filename"></div>
+      </div>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-xl p-6">
+      <h2 class="font-semibold mb-4">Problèmes détectés</h2>
+      <template x-if="result && result.issues.length === 0">
+        <p class="text-sm text-green-700">Aucun problème détecté. Ce CV semble bien structuré pour les ATS.</p>
+      </template>
+      <ul class="space-y-3">
+        <template x-for="issue in result?.issues || []" :key="issue.id">
+          <li class="border-l-4 pl-3" :class="severityBorder(issue.severity)">
+            <p class="text-sm" x-text="issue.message"></p>
+            <p class="text-xs text-slate-400 mt-1" x-text="'-' + Math.round(issue.points_lost) + ' points'"></p>
+          </li>
+        </template>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<script>
+function analyzeApp() {
+  return {
+    file: null,
+    loading: false,
+    error: null,
+    result: null,
+    onFileChange(e) {
+      this.file = e.target.files[0] || null;
+      this.result = null;
+      this.error = null;
+    },
+    async submit() {
+      if (!this.file) return;
+      this.loading = true;
+      this.error = null;
+      this.result = null;
+      try {
+        const formData = new FormData();
+        formData.append("file", this.file);
+        const res = await fetch("/api/analyze", { method: "POST", body: formData });
+        if (!res.ok) {
+          const detail = await res.json().catch(() => ({}));
+          throw new Error(detail.detail || "Erreur lors de l'analyse.");
+        }
+        this.result = await res.json();
+      } catch (e) {
+        this.error = e.message;
+      } finally {
+        this.loading = false;
+      }
+    },
+    scoreColor() {
+      if (!this.result) return "";
+      const s = this.result.score;
+      if (s >= 85) return "text-green-600";
+      if (s >= 65) return "text-blue-600";
+      if (s >= 40) return "text-orange-500";
+      return "text-red-600";
+    },
+    severityBorder(sev) {
+      return {
+        high: "border-red-400",
+        medium: "border-orange-400",
+        low: "border-yellow-400",
+        info: "border-slate-300",
+      }[sev] || "border-slate-300";
+    },
+  };
+}
+</script>
+</body>
+</html>

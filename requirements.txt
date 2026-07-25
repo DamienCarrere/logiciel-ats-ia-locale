@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+python-docx
+pdfplumber
+PyMuPDF
+python-multipart
+reportlab
+pydantic
+pytest
+llama-cpp-python
+pywebview
+requests
+beautifulsoup4
